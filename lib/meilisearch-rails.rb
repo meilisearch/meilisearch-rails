@@ -622,21 +622,19 @@ module Meilisearch
 
       def ms_raw_search(q, params = {})
         index_uid = params.delete(:index) || params.delete('index')
-
-        unless meilisearch_settings.get_setting(:attributes_to_highlight).nil?
-          params[:attributes_to_highlight] = meilisearch_settings.get_setting(:attributes_to_highlight)
-        end
-
-        unless meilisearch_settings.get_setting(:attributes_to_crop).nil?
-          params[:attributes_to_crop] = meilisearch_settings.get_setting(:attributes_to_crop)
-
-          unless meilisearch_settings.get_setting(:crop_length).nil?
-            params[:crop_length] = meilisearch_settings.get_setting(:crop_length)
-          end
-        end
+        params.merge!(ms_formatting_params)
 
         index = ms_index(index_uid)
         index.search(q, params.to_h { |k, v| [k, v] })
+      end
+
+      def ms_formatting_params
+        params = {
+          attributes_to_highlight: meilisearch_settings.get_setting(:attributes_to_highlight),
+          attributes_to_crop: meilisearch_settings.get_setting(:attributes_to_crop)
+        }
+        params[:crop_length] = meilisearch_settings.get_setting(:crop_length) if params[:attributes_to_crop]
+        params.compact
       end
 
       module AdditionalMethods

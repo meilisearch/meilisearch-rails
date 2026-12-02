@@ -6,7 +6,7 @@ module Meilisearch
     class << self
       def multi_search(searches)
         search_parameters = searches.map do |(index_target, options)|
-          model_class = options[:scope].respond_to?(:model) ? options[:scope].model : options[:scope]
+          model_class = model_of(options[:scope])
           index_target = options.delete(:index_uid) || model_class || index_target
 
           paginate(options) if pagination_enabled?
@@ -28,7 +28,7 @@ module Meilisearch
         queries.map! { |item| [nil, item] } if queries.is_a?(Array)
 
         cleaned_queries = queries.filter_map do |(index_target, options)|
-          model_class = options[:scope].respond_to?(:model) ? options[:scope].model : options[:scope]
+          model_class = model_of(options[:scope])
           index_target = options.delete(:index_uid) || index_target || model_class
 
           strip_pagination_options(options)
@@ -43,13 +43,20 @@ module Meilisearch
       private
 
       def normalize(options, index_target)
+        model = index_target.is_a?(Class) ? index_target : model_of(options[:scope])
         index_target = index_uid_from_target(index_target)
 
         return nil if index_target.nil?
 
-        options
-          .except(:class_name, :scope)
+        formatting_params = model.respond_to?(:ms_formatting_params) ? model.ms_formatting_params : {}
+
+        formatting_params
+          .merge(options.except(:class_name, :scope))
           .merge!(index_uid: index_target)
+      end
+
+      def model_of(scope)
+        scope.respond_to?(:model) ? scope.model : scope
       end
 
       def index_uid_from_target(index_target)
