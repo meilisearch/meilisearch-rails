@@ -7,10 +7,11 @@ module Meilisearch
       def multi_search(searches)
         search_parameters = searches.map do |(index_target, options)|
           model_class = model_of(options[:scope])
+          model = index_target.is_a?(Class) ? index_target : model_class
           index_target = options.delete(:index_uid) || model_class || index_target
 
           paginate(options) if pagination_enabled?
-          normalize(options, index_target)
+          normalize(options, index_target, model)
         end
 
         MultiSearchResult.new(searches, client.multi_search(queries: search_parameters))
@@ -29,10 +30,11 @@ module Meilisearch
 
         cleaned_queries = queries.filter_map do |(index_target, options)|
           model_class = model_of(options[:scope])
+          model = index_target.is_a?(Class) ? index_target : model_class
           index_target = options.delete(:index_uid) || index_target || model_class
 
           strip_pagination_options(options)
-          normalize(options, index_target)
+          normalize(options, index_target, model)
         end
 
         raw_results = client.multi_search(queries: cleaned_queries, federation: federation)
@@ -42,8 +44,7 @@ module Meilisearch
 
       private
 
-      def normalize(options, index_target)
-        model = index_target.is_a?(Class) ? index_target : model_of(options[:scope])
+      def normalize(options, index_target, model)
         index_target = index_uid_from_target(index_target)
 
         return nil if index_target.nil?

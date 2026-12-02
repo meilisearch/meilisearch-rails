@@ -252,6 +252,12 @@ describe 'multi-search' do
       expect(results.to_h[Color].first.formatted['name']).to eq('<em>blue</em>')
     end
 
+    it 'highlights the hits of a class key with an index_uid' do
+      results = Meilisearch::Rails.multi_search(Color => { q: 'blue', index_uid: Color.index.uid })
+
+      expect(results.to_h[Color].first.formatted['name']).to eq('<em>blue</em>')
+    end
+
     it 'highlights the hits of a scope' do
       results = Meilisearch::Rails.multi_search(
         'colors' => { q: 'blue', scope: Color.all, index_uid: Color.index.uid }

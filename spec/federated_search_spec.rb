@@ -210,6 +210,12 @@ describe 'federated-search' do
 
       expect(results.first.formatted['name']).to eq('<em>blue</em>')
     end
+
+    it 'highlights the hits of a class key with an index_uid' do
+      results = Meilisearch::Rails.federated_search(queries: { Color => { q: 'blue', index_uid: Color.index.uid } })
+
+      expect(results.first.formatted['name']).to eq('<em>blue</em>')
+    end
   end
 
   describe 'warnings' do
