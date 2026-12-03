@@ -127,8 +127,9 @@ describe Meilisearch::Rails::IndexSettings do
 
   describe 'separator_tokens' do
     it 'can be set' do
-      Song.create!(name: 'Rock & Roll', artist: 'Led Zeppelin', premium: false, released: true)
-      AsyncHelper.await_last_task
+      AsyncHelper.await_meilisearch_tasks(index_uids: [Song::SECURED_INDEX_UID, Song::PUBLIC_INDEX_UID]) do
+        Song.create!(name: 'Rock & Roll', artist: 'Led Zeppelin', premium: false, released: true)
+      end
       expect(Song.index.get_settings['separatorTokens']).to eq(['&'])
     end
   end
