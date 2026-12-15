@@ -6,11 +6,12 @@
 
 <h4 align="center">
   <a href="https://github.com/meilisearch/meilisearch">Meilisearch</a> |
-  <a href="https://www.meilisearch.com/pricing?utm_campaign=oss&utm_source=integration&utm_medium=meilisearch-rails">Meilisearch Cloud</a> |
-  <a href="https://docs.meilisearch.com">Documentation</a> |
+  <a href="https://www.meilisearch.com/cloud?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=nav">Meilisearch Cloud</a> |
+  <a href="https://www.meilisearch.com/docs?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=nav">Documentation</a> |
   <a href="https://discord.meilisearch.com">Discord</a> |
-  <a href="https://www.meilisearch.com">Website</a> |
-  <a href="https://www.meilisearch.com/docs/faq">FAQ</a>
+  <a href="https://www.meilisearch.com/roadmap">Roadmap</a> |
+  <a href="https://www.meilisearch.com/?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=nav">Website</a> |
+  <a href="https://www.meilisearch.com/docs/faq?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=nav">FAQ</a>
 </h4>
 
 <p align="center">
@@ -25,12 +26,13 @@
 
 **Meilisearch Rails** is the Meilisearch integration for Ruby on Rails developers.
 
-**Meilisearch** is an open-source search engine. [Learn more about Meilisearch.](https://github.com/meilisearch/meilisearch)
+[Meilisearch](https://www.meilisearch.com?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=intro) is a search engine for fast, relevant full-text, semantic, and hybrid search. The easiest way to get started and run it in production is [Meilisearch Cloud](https://cloud.meilisearch.com/register?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=intro): create a project and get your API credentials in minutes, with no servers to deploy, upgrade, or maintain. The engine is open source under the MIT license, so you can also self-host it.
 
 ## Table of Contents <!-- omit in TOC -->
 
 - [📖 Documentation](#-documentation)
 - [🤖 Compatibility with Meilisearch](#-compatibility-with-meilisearch)
+- [☁️ Get a Meilisearch instance](#️-get-a-meilisearch-instance)
 - [🚀 Getting started](#-getting-started)
 - [Compatibility](#-compatibility)
 - [⚙️ Settings](#️-settings)
@@ -62,7 +64,8 @@
 
 The whole usage of this gem is detailed in this README.
 
-To learn more about Meilisearch, check out our [Documentation](https://www.meilisearch.com/docs/learn/tutorials/getting_started.html) or our [API References](https://www.meilisearch.com/docs/reference/api/).
+- [Meilisearch documentation](https://www.meilisearch.com/docs/?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=docs) — [API reference](https://www.meilisearch.com/docs/reference/api/overview?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=docs), [Cloud quick start](https://www.meilisearch.com/docs/getting_started/first_project?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=docs), and [Ruby on Rails quick start](https://www.meilisearch.com/docs/getting_started/frameworks/rails?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=docs).
+- [llms.txt](https://www.meilisearch.com/docs/llms.txt) — machine-readable docs index for LLMs and coding agents.
 
 ## 🤖 Compatibility with Meilisearch
 
@@ -84,11 +87,14 @@ source 'https://rubygems.org'
 gem 'meilisearch-rails'
 ```
 
-### Run Meilisearch <!-- omit in toc -->
+## ☁️ Get a Meilisearch instance
 
-⚡️ **Launch, scale, and streamline in minutes with Meilisearch Cloud**—no maintenance, no commitment, cancel anytime. [Try it free now](https://cloud.meilisearch.com/login?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails).
+Before configuring `meilisearch-rails`, you need a Meilisearch host URL and an API key:
 
-🪨  Prefer to self-host? [Download and deploy](https://www.meilisearch.com/docs/learn/self_hosted/getting_started_with_self_hosted_meilisearch?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails) our fast, open-source search engine on your own infrastructure.
+- **Meilisearch Cloud (recommended):** Managed Meilisearch with no servers to deploy, upgrade, or maintain, plus monitoring, search analytics, and team management. [Start a 14-day trial](https://cloud.meilisearch.com/register?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=get-started), create a project, and copy your project URL and API key from project settings.
+- **Self-hosted (MIT / Enterprise):** Run the open-source engine on your own infrastructure, or scale with Enterprise Edition. See the [local installation guide](https://www.meilisearch.com/docs/resources/self_hosting/getting_started/install_locally?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=get-started).
+
+Both options run the same engine and expose the same API, so this integration works identically with either. You can also [migrate a self-hosted instance to Meilisearch Cloud](https://www.meilisearch.com/docs/resources/migration/migrating_cloud?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=get-started) later.
 
 ## 🚀 Getting started
 
@@ -98,7 +104,7 @@ Create a new file `config/initializers/meilisearch.rb` to setup your `MEILISEARC
 
 ```ruby
 Meilisearch::Rails.configuration = {
-  meilisearch_url: ENV.fetch('MEILISEARCH_HOST', 'http://localhost:7700'),
+  meilisearch_url: ENV.fetch('MEILISEARCH_HOST', 'https://ms-url-example.meilisearch.io'),
   meilisearch_api_key: ENV.fetch('MEILISEARCH_API_KEY', 'YourMeilisearchAPIKey')
 }
 ```
@@ -154,7 +160,7 @@ your needs, you can change the parameters during configuration:
 
 ```ruby
 Meilisearch::Rails.configuration = {
-  meilisearch_url: 'YourMeilisearchUrl',
+  meilisearch_url: 'https://ms-url-example.meilisearch.io',
   meilisearch_api_key: 'YourMeilisearchAPIKey',
   timeout: 2,
   max_retries: 1,
@@ -502,7 +508,7 @@ Specify the `:pagination_backend` in the configuration file:
 
 ```ruby
 Meilisearch::Rails.configuration = {
-  meilisearch_url: 'YourMeilisearchUrl',
+  meilisearch_url: 'https://ms-url-example.meilisearch.io',
   meilisearch_api_key: 'YourMeilisearchAPIKey',
   pagination_backend: :kaminari # :will_paginate
 }
@@ -584,7 +590,7 @@ By adding `active: false` in the configuration initializer:
 
 ```ruby
 Meilisearch::Rails.configuration = {
-  meilisearch_url: 'YourMeilisearchUrl',
+  meilisearch_url: 'https://ms-url-example.meilisearch.io',
   meilisearch_api_key: 'YourMeilisearchAPIKey',
   active: false
 }
@@ -629,7 +635,7 @@ You can suffix the index UID with the current Rails environment by setting it gl
 
 ```ruby
 Meilisearch::Rails.configuration = {
-  meilisearch_url: 'YourMeilisearchUrl',
+  meilisearch_url: 'https://ms-url-example.meilisearch.io',
   meilisearch_api_key: 'YourMeilisearchAPIKey',
   per_environment: true
 }
