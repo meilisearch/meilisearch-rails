@@ -788,7 +788,7 @@ module Meilisearch
         indexes.delete(settings) if recreate_missing && !ms_checking_disabled?(options) && indexes[settings]&.settings == {}
 
         indexes[settings] ||= begin
-          index = SafeIndex.new(ms_index_uid(options), meilisearch_options[:raise_on_failure], meilisearch_options)
+          index = SafeIndex.new(ms_index_uid(options), meilisearch_options[:raise_on_failure], options)
           update_settings_if_changed(index, options, user_configuration)
           index
         end
