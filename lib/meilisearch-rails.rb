@@ -498,7 +498,7 @@ module Meilisearch
         ms_configurations.each do |options, settings|
           next if ms_indexing_disabled?(options)
 
-          index = ms_ensure_init(options, settings)
+          index = ms_ensure_init(options, settings, recreate_missing: true)
           last_task = nil
 
           ms_find_in_batches(batch_size) do |group|
@@ -778,12 +778,16 @@ module Meilisearch
 
       protected
 
-      def ms_ensure_init(options = meilisearch_options, settings = meilisearch_settings, user_configuration = settings.to_settings)
+      def ms_ensure_init(options = meilisearch_options, settings = meilisearch_settings, user_configuration = settings.to_settings, recreate_missing: false)
         raise ArgumentError, 'No `meilisearch` block found in your model.' if meilisearch_settings.nil?
 
         @ms_indexes ||= { true => {}, false => {} }
+        indexes = @ms_indexes[Meilisearch::Rails.active?]
 
-        @ms_indexes[Meilisearch::Rails.active?][settings] ||= begin
+        # SafeIndex returns empty settings when the index no longer exists.
+        indexes.delete(settings) if recreate_missing && !ms_checking_disabled?(options) && indexes[settings]&.settings == {}
+
+        indexes[settings] ||= begin
           index = SafeIndex.new(ms_index_uid(options), meilisearch_options[:raise_on_failure], meilisearch_options)
           update_settings_if_changed(index, options, user_configuration)
           index
