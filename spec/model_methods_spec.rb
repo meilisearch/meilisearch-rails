@@ -22,6 +22,18 @@ describe 'Model methods' do
       Color.where(name: 'purple').reindex!(3, true)
       expect(Color.search('').size).to eq(1)
     end
+
+    it 'restores filterable attributes when recreating a deleted index' do
+      TestUtil.reset_colors!
+
+      Color.create!(name: 'blue', short_name: 'blu', hex: 0x0000FF)
+      Color.create!(name: 'black', short_name: 'bla', hex: 0x000000)
+
+      Color.index.delete.await
+      Color.reindex!(2, true)
+
+      expect(Color.search('', { filter: 'short_name = blu' }).map(&:name)).to eq(['blue'])
+    end
   end
 
   describe '.clear_index!' do

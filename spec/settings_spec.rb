@@ -183,6 +183,34 @@ describe Meilisearch::Rails::IndexSettings do
     let(:private_songs_index) { safe_index_uid('PrivateSongs') }
     let(:public_songs_index) { safe_index_uid('Songs') }
 
+    context 'when an additional index has its own primary key' do
+      let(:additional_index_uid) { safe_index_uid('SongsCustomKey') }
+      let(:model) do
+        stub_const('SongWithCustomIndexKey', Class.new(ActiveRecord::Base))
+        SongWithCustomIndexKey.table_name = 'songs'
+        SongWithCustomIndexKey.include(Meilisearch::Rails)
+        uid = additional_index_uid
+        SongWithCustomIndexKey.meilisearch index_uid: safe_index_uid('SongsDefaultKey') do
+          add_index uid, primary_key: :name do
+            attribute :name
+          end
+        end
+        SongWithCustomIndexKey
+      end
+
+      after { Meilisearch::Rails.included_in.delete(model) }
+
+      it 'preserves that key when reindexing after deletion' do
+        model.ms_set_settings(true)
+        index = model.index(additional_index_uid)
+        index.delete.await
+        AsyncHelper.await_meilisearch_tasks(index_uids: [additional_index_uid]) { model.reindex! }
+
+        reindexed = Meilisearch::Rails.client.fetch_index(model.index_uid(index_uid: additional_index_uid))
+        expect(reindexed.primary_key).to eq('name')
+      end
+    end
+
     it 'targets multiple indexes' do
       Song.clear_index!(true)
       songs = AsyncHelper.await_meilisearch_tasks(index_uids: [private_songs_index, public_songs_index]) do
