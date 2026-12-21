@@ -92,9 +92,16 @@ gem 'meilisearch-rails'
 Before configuring `meilisearch-rails`, you need a Meilisearch host URL and an API key:
 
 - **Meilisearch Cloud (recommended):** Managed Meilisearch with no servers to deploy, upgrade, or maintain, plus monitoring, search analytics, and team management. [Start a 14-day trial](https://cloud.meilisearch.com/register?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=get-started), create a project, and copy your project URL and API key from project settings.
+- **Meilisearch CLI:** From the terminal, the [Meilisearch CLI](https://www.meilisearch.com/docs/getting_started/cli?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=get-started) creates your account and a trial project in one command. It asks no questions, so an AI coding agent can run it for you. See the [CLI quick start](https://www.meilisearch.com/docs/getting_started/cli?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=get-started) for other install methods.
+
+  ```sh
+  brew install meilisearch/tap/meili
+  meili trial start
+  ```
+
 - **Self-hosted (MIT / Enterprise):** Run the open-source engine on your own infrastructure, or scale with Enterprise Edition. See the [local installation guide](https://www.meilisearch.com/docs/resources/self_hosting/getting_started/install_locally?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=get-started).
 
-Both options run the same engine and expose the same API, so this integration works identically with either. You can also [migrate a self-hosted instance to Meilisearch Cloud](https://www.meilisearch.com/docs/resources/migration/migrating_cloud?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=get-started) later.
+Both options run the same engine and expose the same API, so this integration works identically with either. You can also [migrate a self-hosted instance to Meilisearch Cloud](https://www.meilisearch.com/docs/resources/migration/migrating_cloud?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-rails&utm_content=get-started) later by running `meili teleport` from the CLI.
 
 ## 🚀 Getting started
 
