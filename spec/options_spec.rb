@@ -23,6 +23,49 @@ describe 'meilisearch_options' do
       People.create(first_name: 'Jane', last_name: 'Doe', card_number: 75_801_887)
       expect(People.index.fetch_info.primary_key).to eq('card_number')
     end
+
+    context 'when it is a method and the attributes leave out the id' do
+      let!(:bird) do
+        TestUtil.reset_animals!
+        Bird.create!(name: 'Falcon', color: 'grey')
+      end
+
+      it 'finds a record indexed by a callback' do
+        expect(Bird.search('falcon')).to eq([bird])
+      end
+
+      it 'finds a record indexed by reindex!' do
+        Bird.clear_index!(true)
+        Bird.reindex!
+
+        expect(Bird.search('falcon')).to eq([bird])
+      end
+
+      it 'finds a record indexed by index_documents' do
+        Bird.clear_index!(true)
+        Bird.index_documents(Bird.all)
+
+        expect(Bird.search('falcon')).to eq([bird])
+      end
+
+      it 'only adds the id to the listed attributes' do
+        expect(Bird.raw_search('falcon')['hits']).to eq(
+          [{ 'id' => bird.id, 'ms_id' => "bird_#{bird.id}", 'name' => 'Falcon' }]
+        )
+      end
+
+      it 'keeps an id that the attributes define' do
+        hits = Bird.raw_search('', index: safe_index_uid('birds_with_own_id'))['hits']
+        expect(hits).to eq([{ 'id' => 'own id', 'ms_id' => "bird_#{bird.id}" }])
+      end
+    end
+
+    it 'does not add the id when it is a column' do
+      TestUtil.reset_animals!
+      BirdByName.create!(name: 'Falcon', color: 'grey')
+
+      expect(BirdByName.raw_search('')['hits']).to eq([{ 'color' => 'grey', 'name' => 'Falcon' }])
+    end
   end
 
   describe ':index_uid and :primary_key (shared index)' do

@@ -2,6 +2,7 @@ require 'spec_helper'
 require 'support/models/book'
 require 'support/models/product'
 require 'support/models/color'
+require 'support/models/animals'
 
 describe 'multi-search' do
   before do
@@ -49,6 +50,15 @@ describe 'multi-search' do
         Product => [palm_pixi_plus],
         Color => contain_exactly(blue, black)
       )
+    end
+  end
+
+  context 'when the primary key is a method' do
+    it 'returns ORM records' do
+      TestUtil.reset_animals!
+      falcon = Bird.create!(name: 'Falcon', color: 'grey')
+
+      expect(Meilisearch::Rails.multi_search(Bird => { q: 'falcon' }).to_h).to eq(Bird => [falcon])
     end
   end
 
