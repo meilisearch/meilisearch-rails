@@ -222,8 +222,8 @@ describe Meilisearch::Rails::IndexSettings do
       end
 
       it 'fetches and synchronizes settings only once for a cached index' do
-        expect(Color.send(:ms_ensure_init)).to eq(index)
-        expect(Color.send(:ms_ensure_init)).to eq(index)
+        expect(Color.index).to eq(index)
+        expect(Color.index).to eq(index)
 
         expect(index).to have_received(:settings).once
         expect(index).to have_received(:update_settings).once
@@ -232,11 +232,11 @@ describe Meilisearch::Rails::IndexSettings do
       it 'retries initialization if settings synchronization fails' do
         allow(index).to receive(:settings).and_raise(StandardError, 'settings unavailable')
 
-        expect { Color.send(:ms_ensure_init) }.to raise_error(StandardError, 'settings unavailable')
+        expect { Color.index }.to raise_error(StandardError, 'settings unavailable')
 
         allow(index).to receive(:settings).and_return({})
 
-        expect(Color.send(:ms_ensure_init)).to eq(index)
+        expect(Color.index).to eq(index)
         expect(index).to have_received(:settings).twice
       end
     end
