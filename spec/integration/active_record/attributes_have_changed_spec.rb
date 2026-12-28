@@ -20,17 +20,21 @@ describe 'When record attributes have changed' do
   end
 
   it 'detects attribute changes even in a transaction' do
-    color = Color.new name: 'dark-blue', short_name: 'blue'
-    color.save
-    expect(color.instance_variable_get('@ms_must_reindex')).to be_nil
+    color = Color.create name: 'dark-blue', short_name: 'blue'
+    allow(color).to receive(:ms_enqueue_index!).and_call_original
+
     Color.transaction do
       color.name = 'red'
       color.save
       color.not_indexed = 'strstr'
       color.save
-      expect(color.instance_variable_get('@ms_must_reindex')).to be(true)
+      expect(color).not_to have_received(:ms_enqueue_index!)
     end
-    expect(color.instance_variable_get('@ms_must_reindex')).to be_nil
+    expect(color).to have_received(:ms_enqueue_index!).once
+
+    color.not_indexed = 'strstrstr'
+    color.save
+    expect(color).to have_received(:ms_enqueue_index!).once
     color.delete
   end
 
