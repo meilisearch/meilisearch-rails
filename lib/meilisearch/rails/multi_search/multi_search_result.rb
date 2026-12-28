@@ -84,7 +84,7 @@ module Meilisearch
         condition_key = pk_is_virtual?(klass, pk_method) ? klass.primary_key : pk_method
 
         hits_by_id =
-          result['hits'].index_by { |hit| hit[condition_key.to_s] }
+          result['hits'].index_by { |hit| hit[condition_key.to_s].to_s }
 
         records = scope.where(condition_key => hits_by_id.keys)
 

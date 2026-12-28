@@ -509,11 +509,7 @@ module Meilisearch
               # select only indexable documents
               group = group.select { |d| Utilities.indexable?(d, options) }
             end
-            documents = group.map do |d|
-              attributes = settings.build_document_attributes(d)
-              attributes = attributes.to_hash unless attributes.instance_of?(Hash)
-              attributes.merge ms_pk(options) => ms_primary_key_of(d, options)
-            end
+            documents = group.map { |d| ms_build_document(d, options, settings) }
             last_task = index.add_documents(documents)
           end
           index.wait_for_task(last_task['taskUid']) if last_task && (synchronous || options[:synchronous])
@@ -541,7 +537,7 @@ module Meilisearch
           next if ms_indexing_disabled?(options)
 
           index = ms_ensure_init(options, settings)
-          task = index.add_documents(documents.map { |d| settings.build_document_attributes(d).merge ms_pk(options) => ms_primary_key_of(d, options) })
+          task = index.add_documents(documents.map { |d| ms_build_document(d, options, settings) })
           index.wait_for_task(task['taskUid']) if synchronous || options[:synchronous]
         end
       end
@@ -558,8 +554,7 @@ module Meilisearch
           if Utilities.indexable?(document, options)
             raise ArgumentError, 'Cannot index a record without a primary key' if primary_key.blank?
 
-            doc = settings.build_document_attributes(document)
-            doc = doc.merge ms_pk(options) => primary_key
+            doc = ms_build_document(document, options, settings)
 
             if synchronous || options[:synchronous]
               index.add_documents(doc).await
@@ -692,7 +687,7 @@ module Meilisearch
         condition_key = meilisearch_options[:type].primary_key if has_virtual_column_as_pk
 
         hit_ids = if has_virtual_column_as_pk
-                    json['hits'].map { |hit| hit[condition_key] }
+                    json['hits'].map { |hit| hit[condition_key.to_s] }
                   else
                     json['hits'].map { |hit| hit[ms_pk(meilisearch_options).to_s] }
                   end
@@ -832,6 +827,32 @@ module Meilisearch
 
       def ms_primary_key_of(doc, options = nil)
         doc.send(ms_primary_key_method(options)).to_s
+      end
+
+      def ms_build_document(record, options, settings)
+        attributes = settings.build_document_attributes(record).to_hash.stringify_keys
+
+        ms_database_key_of(record, options)
+          .merge(attributes)
+          .merge(ms_pk(options).to_s => ms_primary_key_of(record, options))
+      end
+
+      # When the primary key is a method instead of a column, a search loads the records
+      # with the primary key of the table, so the documents need to have it.
+      def ms_database_key_of(record, options)
+        columns = if Utilities.sequel_model?(self)
+                    self.columns
+                  elsif respond_to?(:column_names)
+                    column_names
+                  end
+        return {} if columns.nil? || columns.map(&:to_s).include?(ms_primary_key_method(options).to_s)
+        return {} if primary_key.nil? || primary_key.is_a?(Array)
+
+        value = record.send(primary_key)
+        # A binary key can't be sent as JSON
+        return {} if value.is_a?(String) && value.encoding == Encoding::BINARY
+
+        { primary_key.to_s => value }
       end
 
       def ms_primary_key_changed?(doc, options = nil)
