@@ -204,6 +204,20 @@ describe 'federated-search' do
     end
   end
 
+  context 'when the model sets attributes_to_highlight' do
+    it 'highlights the hits of its queries' do
+      results = Meilisearch::Rails.federated_search(queries: [{ q: 'blue', scope: Color.all }])
+
+      expect(results.first.formatted['name']).to eq('<em>blue</em>')
+    end
+
+    it 'highlights the hits of a class key with an index_uid' do
+      results = Meilisearch::Rails.federated_search(queries: { Color => { q: 'blue', index_uid: Color.index.uid } })
+
+      expect(results.first.formatted['name']).to eq('<em>blue</em>')
+    end
+  end
+
   describe 'warnings' do
     let(:logger) { instance_double('Logger', warn: nil) }
 

@@ -2,6 +2,7 @@ require 'spec_helper'
 require 'support/models/book'
 require 'support/models/product'
 require 'support/models/color'
+require 'support/models/restaurant'
 
 describe 'multi-search' do
   before do
@@ -241,6 +242,53 @@ describe 'multi-search' do
       )
 
       expect(results.to_h['colors']).to contain_exactly(blue, black)
+    end
+  end
+
+  context 'when the model sets attributes_to_highlight' do
+    it 'highlights the hits of a class key' do
+      results = Meilisearch::Rails.multi_search(Color => { q: 'blue' })
+
+      expect(results.to_h[Color].first.formatted['name']).to eq('<em>blue</em>')
+    end
+
+    it 'highlights the hits of a class key with an index_uid' do
+      results = Meilisearch::Rails.multi_search(Color => { q: 'blue', index_uid: Color.index.uid })
+
+      expect(results.to_h[Color].first.formatted['name']).to eq('<em>blue</em>')
+    end
+
+    it 'highlights the hits of a scope' do
+      results = Meilisearch::Rails.multi_search(
+        'colors' => { q: 'blue', scope: Color.all, index_uid: Color.index.uid }
+      )
+
+      expect(results.to_h['colors'].first.formatted['name']).to eq('<em>blue</em>')
+    end
+
+    it 'keeps the attributes_to_highlight of the query' do
+      results = Meilisearch::Rails.multi_search(Color => { q: 'blue', attributes_to_highlight: ['short_name'] })
+
+      expect(results.to_h[Color].first.formatted['name']).to eq('blue')
+    end
+  end
+
+  context 'when the model sets attributes_to_crop and crop_length' do
+    let(:description) { 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen' }
+
+    before do
+      Restaurant.delete_all
+      Restaurant.clear_index!(true)
+      Restaurant.create!(name: 'Chez Nous', description: description)
+      Restaurant.reindex!(Meilisearch::Rails::IndexSettings::DEFAULT_BATCH_SIZE, true)
+    end
+
+    it 'crops the hits as ms_search does' do
+      results = Meilisearch::Rails.multi_search(Restaurant => { q: 'fourteen' })
+      cropped = results.to_h[Restaurant].first.formatted['description']
+
+      expect(cropped).not_to eq(description)
+      expect(cropped).to eq(Restaurant.search('fourteen').first.formatted['description'])
     end
   end
 end
